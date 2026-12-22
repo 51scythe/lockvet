@@ -19,4 +19,4 @@ this project uses [Semantic Versioning](https://semver.org/).
 - Composite GitHub Action (`action.yml`) and CI workflow with Python 3.9/3.12/3.13 matrix and live OSV smoke test.
 - 63 unit tests with fixture lockfiles and a fake OSV transport; one live smoke test gated by `LOCKVET_LIVE=1`.
 
-[0.1.0]: https://github.com/killywilly/lockvet/releases/tag/v0.1.0
+[0.1.0]: https://github.com/51scythe/lockvet/releases/tag/v0.1.0

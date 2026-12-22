@@ -136,12 +136,12 @@ jobs:
       - uses: actions/checkout@v4
 
       # Fail the job on high/critical findings and print the table to the log
-      - uses: killywilly/lockvet@v0.1.0
+      - uses: 51scythe/lockvet@v0.1.0
         with:
           path: .
 
       # Or upload results to GitHub code scanning (Security -> Code scanning alerts)
-      - uses: killywilly/lockvet@v0.1.0
+      - uses: 51scythe/lockvet@v0.1.0
         with:
           path: .
           format: sarif
@@ -154,8 +154,6 @@ jobs:
 ```
 
 Action inputs: `path` (default `.`), `fail-on` (default `high`), `format` (default `table`), `output` (optional file), `ignore` (optional comma-separated IDs).
-
-> Replace `killywilly/lockvet` with the repository's actual `owner/name` once published.
 
 ## How it works
 

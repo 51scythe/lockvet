@@ -1,6 +1,6 @@
 name: "lockvet"
 description: "Scan dependency lockfiles for known vulnerabilities using OSV.dev"
-author: "killywilly"
+author: "51scythe"
 branding:
   icon: "shield"
   color: "red"

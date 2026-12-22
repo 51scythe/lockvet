@@ -9,7 +9,7 @@ description = "Vet your lockfiles for known vulnerabilities before attackers do.
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
-authors = [{ name = "killywilly" }]
+authors = [{ name = "Kerem Derin" }]
 keywords = ["security", "vulnerabilities", "osv", "sbom", "supply-chain", "dependencies"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -29,8 +29,8 @@ dev = ["pytest>=8"]
 lockvet = "lockvet.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/killywilly/lockvet"
-Source = "https://github.com/killywilly/lockvet"
+Homepage = "https://github.com/51scythe/lockvet"
+Source = "https://github.com/51scythe/lockvet"
 
 [tool.setuptools.packages.find]
 where = ["src"]

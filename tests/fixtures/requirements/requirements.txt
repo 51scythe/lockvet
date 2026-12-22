@@ -1,0 +1,12 @@
+# Pinned production dependencies (fixture)
+requests==2.19.0
+Django==3.2.0  # intentionally old
+Flask[async]==0.12.2 ; python_version >= "3.8"
+urllib3==1.26.5 \
+    --hash=sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+# Not pinned: should be skipped
+pytest>=8.0
+-e git+https://example.com/pkg.git#egg=pkg
+--index-url https://pypi.org/simple
+foo==1.*

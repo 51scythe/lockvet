@@ -1,0 +1,5 @@
+# Demo fixture: every pin here is intentionally outdated.
+Django==3.2.0
+PyYAML==5.3
+requests==2.19.0
+urllib3==1.26.4

@@ -171,6 +171,7 @@ Action inputs: `path` (default `.`), `fail-on` (default `high`), `format` (defau
 - **Advisory data is only as good as OSV.** Some ecosystems (notably PYSEC and Go) publish records without severity metadata; those show as `unknown` rather than being guessed. Two `unknown` findings in the demo are examples.
 - **`nextFixed` can jump major versions.** OSV ranges are per-branch: if the only fix on record is `4.2.26` for a `3.2` install, that is what the column shows. Treat it as "a version where this advisory is fixed", not an upgrade recommendation; read the advisory before bumping.
 - **Scope limits are defensive.** A lockfile with more than 50,000 entries, or a v1 npm tree nested deeper than 64 levels, is rejected with exit code 2 instead of being processed.
+- **Duplicate advisories.** OSV aggregates feeds (GHSA, PYSEC, GO, BIT, vendors), so one CVE can arrive as several records with different severity metadata. lockvet merges records that share any ID per package; see [docs/severity-and-duplicates.md](docs/severity-and-duplicates.md) for the numbers and the limits of that approach.
 - **Network.** Only `api.osv.dev` is contacted. Scans need network access; there is no offline database mode yet.
 - **Recursive scans include test fixtures.** Running `lockvet scan .` at this repo's root will find the intentionally vulnerable files under `examples/` and `tests/fixtures/`. Point it at real lockfiles in CI.
 

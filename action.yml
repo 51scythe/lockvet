@@ -1,0 +1,53 @@
+name: "lockvet"
+description: "Scan dependency lockfiles for known vulnerabilities using OSV.dev"
+author: "killywilly"
+branding:
+  icon: "shield"
+  color: "red"
+inputs:
+  path:
+    description: "Lockfile or directory to scan (default: repository root)"
+    required: false
+    default: "."
+  fail-on:
+    description: "Lowest severity that fails the step: any, low, medium, high, critical, never"
+    required: false
+    default: "high"
+  format:
+    description: "Report format: table, json, sarif"
+    required: false
+    default: "table"
+  output:
+    description: "Write the report to this file instead of stdout"
+    required: false
+    default: ""
+  ignore:
+    description: "Comma-separated vulnerability IDs or aliases to ignore"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Install lockvet
+      shell: bash
+      run: |
+        PYTHON_BIN=python3
+        command -v "$PYTHON_BIN" >/dev/null 2>&1 || PYTHON_BIN=python
+        "$PYTHON_BIN" -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH"
+    - name: Run lockvet scan
+      shell: bash
+      env:
+        LOCKVET_PATH: ${{ inputs.path }}
+        LOCKVET_FAIL_ON: ${{ inputs.fail-on }}
+        LOCKVET_FORMAT: ${{ inputs.format }}
+        LOCKVET_OUTPUT: ${{ inputs.output }}
+        LOCKVET_IGNORE: ${{ inputs.ignore }}
+      run: |
+        args=(scan "$LOCKVET_PATH" --fail-on "$LOCKVET_FAIL_ON" --format "$LOCKVET_FORMAT")
+        if [ -n "$LOCKVET_OUTPUT" ]; then
+          args+=(-o "$LOCKVET_OUTPUT")
+        fi
+        if [ -n "$LOCKVET_IGNORE" ]; then
+          args+=(--ignore "$LOCKVET_IGNORE")
+        fi
+        lockvet "${args[@]}"

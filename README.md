@@ -70,8 +70,10 @@ lockvet scan . --exclude "examples/**" --exclude "tests/fixtures/**"
 ```
 
 Both commands use case-sensitive `fnmatch` patterns. Patterns without `/` match a
-file or directory name anywhere. Patterns with `/` match paths relative to each
-directory argument, or the path as supplied for an explicit file. Use `/` on
+file or directory name anywhere, including a directory given as an argument.
+Patterns with `/` match paths relative to each directory argument, or the path
+as supplied for an explicit file. For example, `./go.mod` skips the root file
+but keeps `sub/go.mod`. Use `/` on
 all platforms and quote patterns so the shell leaves them intact. `*` can match
 across `/`. If no supported lockfiles remain, the command exits with status 2.
 

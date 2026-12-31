@@ -54,6 +54,9 @@ def _display_path(path: Path) -> str:
 def _excluded(path: Path, patterns: Sequence[str], *, directory: bool = False) -> bool:
     for pattern in patterns:
         candidate = path.as_posix() if "/" in pattern else path.name
+        # Path drops leading "./"; keep the slash's root-relative meaning above.
+        while pattern.startswith("./"):
+            pattern = pattern[2:]
         if fnmatchcase(candidate, pattern):
             return True
         if directory and pattern.endswith("/**") and fnmatchcase(candidate, pattern[:-3]):
@@ -75,6 +78,7 @@ def discover(
         seen.add(resolved)
         found.append((file_path, kind, _display_path(file_path)))
 
+    root_patterns = [pattern for pattern in exclude if "/" not in pattern]
     for raw in paths:
         target = Path(raw)
         if not target.exists():
@@ -91,6 +95,8 @@ def discover(
             add(target, kind)
             continue
 
+        if root_patterns and _excluded(target.absolute(), root_patterns):
+            continue
         for root, dirnames, filenames in os.walk(target):
             relative = Path(root).relative_to(target)
             dirnames[:] = sorted(

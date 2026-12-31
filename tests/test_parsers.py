@@ -119,3 +119,21 @@ def test_directory_glob_does_not_exclude_root_files(tmp_path):
     (tmp_path / "sub" / "go.mod").touch()
     found = discover([str(tmp_path)], exclude=["*/**"])
     assert [path for path, _, _ in found] == [tmp_path / "go.mod"]
+
+
+def test_bare_pattern_excludes_a_search_root(tmp_path):
+    for name in ("examples", "app"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "go.mod").touch()
+    roots = [str(tmp_path / name) for name in ("examples", "app")]
+    found = discover(roots, exclude=["exam*"])
+    assert [path for path, _, _ in found] == [tmp_path / "app" / "go.mod"]
+
+
+def test_dot_slash_pattern_stays_relative_to_the_root(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Path("go.mod").touch()
+    Path("sub").mkdir()
+    Path("sub/go.mod").touch()
+    found = discover([".", "./go.mod"], exclude=["./go.mod"])
+    assert [path for path, _, _ in found] == [Path("sub/go.mod")]

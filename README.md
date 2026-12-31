@@ -58,10 +58,24 @@ pytest
 ```text
 lockvet scan [PATHS ...] [--format table|json|sarif] [-o FILE]
             [--fail-on any|low|medium|high|critical|never]
-            [--ignore ID[,ID...]] [--no-color] [--timeout SECONDS]
+            [--exclude GLOB] [--ignore ID[,ID...]] [--no-color] [--timeout SECONDS]
 
-lockvet sbom [PATHS ...] [-o FILE]
+lockvet sbom [PATHS ...] [--exclude GLOB] [-o FILE]
 ```
+
+Use `--exclude` more than once to skip files or directories before parsing:
+
+```bash
+lockvet scan . --exclude "examples/**" --exclude "tests/fixtures/**"
+```
+
+Both commands use case-sensitive `fnmatch` patterns. Patterns without `/` match a
+file or directory name anywhere, including a directory given as an argument.
+Patterns with `/` match paths relative to each directory argument, or the path
+as supplied for an explicit file. For example, `./go.mod` skips the root file
+but keeps `sub/go.mod`. Use `/` on
+all platforms and quote patterns so the shell leaves them intact. `*` can match
+across `/`. If no supported lockfiles remain, the command exits with status 2.
 
 ### Examples
 

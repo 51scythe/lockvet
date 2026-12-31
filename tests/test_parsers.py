@@ -96,3 +96,26 @@ def test_discover_errors(tmp_path):
         discover([str(tmp_path / "Cargo.lock")])
     with pytest.raises(LockfileError, match="no supported lockfiles"):
         discover([str(tmp_path)])
+
+
+def test_exclude_is_relative_to_each_root_and_applies_to_explicit_files(tmp_path):
+    roots = [tmp_path / "one", tmp_path / "two"]
+    for root in roots:
+        (root / "demo").mkdir(parents=True)
+        (root / "demo" / "go.mod").touch()
+        (root / "requirements-dev.txt").touch()
+        (root / "go.mod").touch()
+
+    paths = [str(root) for root in roots] + [str(roots[0] / "requirements-dev.txt")]
+    found = discover(paths, exclude=["demo/**", "requirements-*.txt"])
+    assert [path for path, _, _ in found] == [root / "go.mod" for root in roots]
+    with pytest.raises(LockfileError, match="no supported lockfiles"):
+        discover([str(roots[0])], exclude=["*.txt", "go.mod"])
+
+
+def test_directory_glob_does_not_exclude_root_files(tmp_path):
+    (tmp_path / "go.mod").touch()
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "go.mod").touch()
+    found = discover([str(tmp_path)], exclude=["*/**"])
+    assert [path for path, _, _ in found] == [tmp_path / "go.mod"]

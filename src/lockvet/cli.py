@@ -57,12 +57,17 @@ def build_parser() -> argparse.ArgumentParser:
     sbom = sub.add_parser("sbom", help="emit a CycloneDX SBOM from the packages resolved in lockfiles")
     sbom.add_argument("paths", nargs="*", default=["."], help="lockfile or directory to scan (default: .)")
     sbom.add_argument("-o", "--output", metavar="FILE", help="write the SBOM to FILE instead of stdout")
+    for command in (scan, sbom):
+        command.add_argument(
+            "--exclude", action="append", default=[], metavar="GLOB",
+            help="skip matching paths before parsing (relative to each directory, repeatable)",
+        )
     return parser
 
 
-def _load_dependencies(paths: Sequence[str]) -> List[Dependency]:
+def _load_dependencies(paths: Sequence[str], exclude: Sequence[str]) -> List[Dependency]:
     dependencies: List[Dependency] = []
-    for path, kind, source in discover(paths):
+    for path, kind, source in discover(paths, exclude=exclude):
         dependencies.extend(parse_file(path, kind, source))
     return dependencies
 
@@ -102,7 +107,7 @@ def _enable_ansi() -> bool:
 
 
 def _run_scan(args, client_factory: Optional[Callable[[float], OsvClient]]) -> int:
-    dependencies = _load_dependencies(args.paths)
+    dependencies = _load_dependencies(args.paths, args.exclude)
     factory = client_factory or (lambda timeout: OsvClient(timeout=timeout))
     client = factory(args.timeout)
     ignore = [item for chunk in args.ignore for item in chunk.split(",") if item.strip()]
@@ -123,7 +128,7 @@ def _run_scan(args, client_factory: Optional[Callable[[float], OsvClient]]) -> i
 
 
 def _run_sbom(args) -> int:
-    dependencies = _load_dependencies(args.paths)
+    dependencies = _load_dependencies(args.paths, args.exclude)
     packages = aggregate(dependencies)
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     text = render_cyclonedx(packages, timestamp)

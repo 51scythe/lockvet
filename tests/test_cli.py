@@ -140,3 +140,18 @@ def test_broken_lockfile_exits_2(tmp_path, capsys):
     assert code == 2
     assert "invalid JSON" in captured.err
     assert captured.out == ""
+
+
+def test_exclude_skips_broken_lockfiles_before_parsing(tmp_path, capsys):
+    factory = _project(tmp_path, vulnerable=False)
+    for folder in ("examples/nested", "tests/fixtures"):
+        path = tmp_path / folder / "package-lock.json"
+        path.parent.mkdir(parents=True)
+        path.write_text("not JSON", encoding="utf-8")
+
+    args = [str(tmp_path), "--exclude", "examples/**", "--exclude", "tests/fixtures/**"]
+    assert main(["scan", *args, "--format", "json"], client_factory=factory) == 0
+    assert json.loads(capsys.readouterr().out)["vulnerabilities"] == []
+    assert main(["sbom", *args]) == 0
+    components = json.loads(capsys.readouterr().out)["components"]
+    assert [item["name"] for item in components] == ["lodash"]
